@@ -2,6 +2,7 @@ package app.g_agent.policy_service.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,6 +123,38 @@ public class PolicyController {
         try {
             return ResponseEntity.ok(policyService.getPolicyByContact(request, id));
         } catch (Exception ex) {
+            message.setMessage(ex.getMessage());
+            return ResponseEntity.status(403).body(message);
+        }
+    }
+
+    @GetMapping("/active-contact-ids")
+    public ResponseEntity<?> getActivePolicyContactIds(HttpServletRequest request) {
+        Message message = new Message();
+        try {
+            return ResponseEntity.ok(policyService.getActivePolicyContactIds(request));
+        } catch (Exception ex) {
+            message.setMessage(ex.getMessage());
+            return ResponseEntity.status(403).body(message);
+        }
+    }
+
+    @GetMapping("/dashboard-metrics")
+    public ResponseEntity<?> getDashboardPolicyMetrics(
+            HttpServletRequest request,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            Message message = new Message();
+            message.setName("Error");
+            message.setMessage("The start date must not be after the end date");
+            return ResponseEntity.badRequest().body(message);
+        }
+        try {
+            return ResponseEntity.ok(policyService.getDashboardPolicyMetrics(request, from, to));
+        } catch (Exception ex) {
+            Message message = new Message();
+            message.setName("Error");
             message.setMessage(ex.getMessage());
             return ResponseEntity.status(403).body(message);
         }

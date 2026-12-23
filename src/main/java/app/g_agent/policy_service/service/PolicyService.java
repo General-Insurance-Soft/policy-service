@@ -1,5 +1,7 @@
 package app.g_agent.policy_service.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -343,6 +345,42 @@ public class PolicyService {
         return policies;
 
     }
+
+    public List<Long> getActivePolicyContactIds(HttpServletRequest request) throws Exception {
+        Long orgId = Long.parseLong(jwtService.getTokenValue(
+                jwtService.getJWT(request), "organization-id").toString());
+        return policyRepository.findActiveContactIdsByCompanyId(orgId, LocalDate.now());
+    }
+
+    public Map<String, Long> getDashboardPolicyMetrics(HttpServletRequest request, LocalDate from, LocalDate to)
+            throws Exception {
+        Long orgId = Long.parseLong(jwtService.getTokenValue(
+                jwtService.getJWT(request), "organization-id").toString());
+        LocalDate today = LocalDate.now();
+        Map<String, Long> metrics = new HashMap<>();
+        metrics.put("activePolicies",
+                policyRepository.countByCompanyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                        orgId, today, today));
+        metrics.put("expiringIn30Days",
+                policyRepository.countByCompanyIdAndStartDateLessThanEqualAndEndDateBetween(
+                        orgId, today, today, today.plusDays(30)));
+        long linkedProposals;
+        if (from != null && to != null) {
+            linkedProposals = policyRepository.countDistinctLinkedProposalsByCompanyIdAndCreatedAt(
+                    orgId, from.atStartOfDay(), to.plusDays(1).atStartOfDay());
+        } else if (from != null) {
+            linkedProposals = policyRepository.countDistinctLinkedProposalsByCompanyIdCreatedAtAfter(
+                    orgId, from.atStartOfDay());
+        } else if (to != null) {
+            linkedProposals = policyRepository.countDistinctLinkedProposalsByCompanyIdCreatedAtBefore(
+                    orgId, to.plusDays(1).atStartOfDay());
+        } else {
+            linkedProposals = policyRepository.countDistinctLinkedProposalsByCompanyId(orgId);
+        }
+        metrics.put("linkedProposals", linkedProposals);
+        return metrics;
+    }
+
 
     @Transactional
     public Map<String, Object> getPolicys(HttpServletRequest request, MultiValueMap<String, String> headers, int page,

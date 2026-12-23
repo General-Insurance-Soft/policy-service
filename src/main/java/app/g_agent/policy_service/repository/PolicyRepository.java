@@ -1,5 +1,7 @@
 package app.g_agent.policy_service.repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -24,6 +26,39 @@ public interface PolicyRepository extends JpaRepository<Policy, Long>, JpaSpecif
     List<Policy> findAllWithDocumentsByIds(@Param("ids") Set<Long> ids);
 
     List<Policy> findByContactIdAndCompanyId(Long contactId, Long companyId);
+
+    @Query("SELECT DISTINCT p.contactId FROM Policy p WHERE p.companyId = :companyId "
+            + "AND p.startDate <= :today AND p.endDate >= :today")
+    List<Long> findActiveContactIdsByCompanyId(@Param("companyId") Long companyId,
+            @Param("today") LocalDate today);
+
+    long countByCompanyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+            Long companyId, LocalDate startDate, LocalDate endDate);
+
+    long countByCompanyIdAndStartDateLessThanEqualAndEndDateBetween(
+            Long companyId, LocalDate startDate, LocalDate from, LocalDate to);
+
+    @Query("SELECT COUNT(DISTINCT p.proposalId) FROM Policy p WHERE p.companyId = :companyId "
+            + "AND p.createdAt >= :from AND p.createdAt < :to")
+    long countDistinctLinkedProposalsByCompanyIdAndCreatedAt(
+            @Param("companyId") Long companyId,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
+
+    @Query("SELECT COUNT(DISTINCT p.proposalId) FROM Policy p WHERE p.companyId = :companyId "
+            + "AND p.createdAt >= :from")
+    long countDistinctLinkedProposalsByCompanyIdCreatedAtAfter(
+            @Param("companyId") Long companyId,
+            @Param("from") LocalDateTime from);
+
+    @Query("SELECT COUNT(DISTINCT p.proposalId) FROM Policy p WHERE p.companyId = :companyId "
+            + "AND p.createdAt < :to")
+    long countDistinctLinkedProposalsByCompanyIdCreatedAtBefore(
+            @Param("companyId") Long companyId,
+            @Param("to") LocalDateTime to);
+
+    @Query("SELECT COUNT(DISTINCT p.proposalId) FROM Policy p WHERE p.companyId = :companyId")
+    long countDistinctLinkedProposalsByCompanyId(@Param("companyId") Long companyId);
 
     @Query(value = """
             SELECT * FROM (
