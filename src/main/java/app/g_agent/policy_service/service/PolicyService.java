@@ -134,6 +134,19 @@ public class PolicyService {
         }
     }
 
+    public List<PolicyDto> getPoliciesExpiringOn(HttpServletRequest request, LocalDate endDate) {
+        Long orgId = Long.parseLong(jwtService.getTokenValue(
+                jwtService.getJWT(request), "organization-id").toString());
+        return policyRepository.findByCompanyIdAndEndDate(orgId, endDate).stream().map(policy -> {
+            PolicyDto dto = new PolicyDto();
+            dto.setId(policy.getId());
+            dto.setPolicyNumber(policy.getPolicyNumber());
+            dto.setContactId(policy.getContactId());
+            dto.setEndDate(policy.getEndDate());
+            return dto;
+        }).toList();
+    }
+
     private Policy preparePolicy(HttpServletRequest request, PolicyDto policyDto) throws Exception {
         Policy policy = new Policy();
 

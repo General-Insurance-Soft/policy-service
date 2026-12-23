@@ -27,6 +27,8 @@ public interface PolicyRepository extends JpaRepository<Policy, Long>, JpaSpecif
 
     List<Policy> findByContactIdAndCompanyId(Long contactId, Long companyId);
 
+    List<Policy> findByCompanyIdAndEndDate(Long companyId, LocalDate endDate);
+
     @Query("SELECT DISTINCT p.contactId FROM Policy p WHERE p.companyId = :companyId "
             + "AND p.startDate <= :today AND p.endDate >= :today")
     List<Long> findActiveContactIdsByCompanyId(@Param("companyId") Long companyId,

@@ -139,6 +139,20 @@ public class PolicyController {
         }
     }
 
+    @GetMapping("/reminders/expiring")
+    public ResponseEntity<?> getPoliciesExpiringOn(
+            HttpServletRequest request,
+            @RequestParam LocalDate endDate) {
+        try {
+            return ResponseEntity.ok(policyService.getPoliciesExpiringOn(request, endDate));
+        } catch (Exception ex) {
+            Message message = new Message();
+            message.setName("Error");
+            message.setMessage(ex.getMessage());
+            return ResponseEntity.status(403).body(message);
+        }
+    }
+
     @GetMapping("/dashboard-metrics")
     public ResponseEntity<?> getDashboardPolicyMetrics(
             HttpServletRequest request,
