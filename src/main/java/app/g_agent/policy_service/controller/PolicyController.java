@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -145,6 +146,24 @@ public class PolicyController {
             @RequestParam LocalDate endDate) {
         try {
             return ResponseEntity.ok(policyService.getPoliciesExpiringOn(request, endDate));
+        } catch (Exception ex) {
+            Message message = new Message();
+            message.setName("Error");
+            message.setMessage(ex.getMessage());
+            return ResponseEntity.status(403).body(message);
+        }
+    }
+
+    @GetMapping("/reminders/expiring-count")
+    public ResponseEntity<?> getExpiringPolicyCount(
+            HttpServletRequest request,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        if (to.isBefore(from)) {
+            return ResponseEntity.badRequest().body("The end date must not precede the start date.");
+        }
+        try {
+            return ResponseEntity.ok(policyService.countPoliciesExpiringBetween(request, from, to));
         } catch (Exception ex) {
             Message message = new Message();
             message.setName("Error");

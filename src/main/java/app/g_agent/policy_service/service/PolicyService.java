@@ -147,6 +147,12 @@ public class PolicyService {
         }).toList();
     }
 
+    public long countPoliciesExpiringBetween(HttpServletRequest request, LocalDate from, LocalDate to) throws Exception {
+        Long orgId = Long.parseLong(jwtService.getTokenValue(
+                jwtService.getJWT(request), "organization-id").toString());
+        return policyRepository.countByCompanyIdAndStartDateLessThanEqualAndEndDateBetween(orgId, to, from, to);
+    }
+
     private Policy preparePolicy(HttpServletRequest request, PolicyDto policyDto) throws Exception {
         Policy policy = new Policy();
 

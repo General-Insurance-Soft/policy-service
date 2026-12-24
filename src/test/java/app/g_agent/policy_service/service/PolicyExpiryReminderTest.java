@@ -68,4 +68,16 @@ class PolicyExpiryReminderTest {
         assertThrows(Exception.class, () -> service.getPoliciesExpiringOn(request, LocalDate.of(2026, 12, 24)));
         verifyNoInteractions(repository);
     }
+
+    @Test
+    void countsExpiringPoliciesWithinTheRequestedOrganizationAndRange() throws Exception {
+        LocalDate from = LocalDate.of(2026, 12, 24);
+        LocalDate to = from.plusDays(14);
+        when(jwtService.getJWT(request)).thenReturn("token");
+        when(jwtService.getTokenValue("token", "organization-id")).thenReturn(7L);
+        when(repository.countByCompanyIdAndStartDateLessThanEqualAndEndDateBetween(7L, to, from, to))
+                .thenReturn(3L);
+
+        assertEquals(3L, service.countPoliciesExpiringBetween(request, from, to));
+    }
 }
